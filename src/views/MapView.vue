@@ -1,13 +1,18 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, reactive, computed } from 'vue'
+import { useAuthStore } from '../stores/auth'
+import StarRating from '../components/StarRating.vue'
 
-const clinics = [
+const auth = useAuthStore()
+
+const clinics = reactive([
   {
     id: 1,
     name: 'Clayton Community Health Centre',
     type: 'General Practice',
     suburb: 'Clayton',
     phone: '(03) 9001 1234',
+    ratings: [5, 4, 4],
   },
   {
     id: 2,
@@ -15,6 +20,7 @@ const clinics = [
     type: 'General Practice',
     suburb: 'Springvale',
     phone: '(03) 9002 5678',
+    ratings: [3, 4],
   },
   {
     id: 3,
@@ -22,6 +28,7 @@ const clinics = [
     type: 'Pharmacy',
     suburb: 'Clayton',
     phone: '(03) 9003 9012',
+    ratings: [5, 5, 4, 5],
   },
   {
     id: 4,
@@ -29,6 +36,7 @@ const clinics = [
     type: 'Physiotherapy',
     suburb: 'Oakleigh',
     phone: '(03) 9004 3456',
+    ratings: [],
   },
   {
     id: 5,
@@ -36,8 +44,9 @@ const clinics = [
     type: 'Pharmacy',
     suburb: 'Glen Waverley',
     phone: '(03) 9005 7890',
+    ratings: [4, 3, 4],
   },
-]
+])
 
 const searchQuery = ref('')
 
@@ -51,6 +60,18 @@ const filteredClinics = computed(() => {
       c.name.toLowerCase().includes(q) || c.suburb.toLowerCase().includes(q),
   )
 })
+
+function averageRating(clinic) {
+  if (clinic.ratings.length === 0) {
+    return 0
+  }
+  const sum = clinic.ratings.reduce((total, r) => total + r, 0)
+  return sum / clinic.ratings.length
+}
+
+function submitRating(clinic, score) {
+  clinic.ratings.push(score)
+}
 </script>
 
 <template>
@@ -76,6 +97,21 @@ const filteredClinics = computed(() => {
         <p class="clinic-type">{{ clinic.type }}</p>
         <p>📍 {{ clinic.suburb }}</p>
         <p>📞 {{ clinic.phone }}</p>
+
+        <div class="rating-summary">
+          <StarRating :model-value="averageRating(clinic)" readonly />
+          <span v-if="clinic.ratings.length > 0" class="rating-text">
+            {{ averageRating(clinic).toFixed(1) }} / 5
+            ({{ clinic.ratings.length }} review<span v-if="clinic.ratings.length > 1">s</span>)
+          </span>
+          <span v-else class="rating-text">No reviews yet</span>
+        </div>
+
+        <div v-if="auth.isLoggedIn" class="rate-box">
+          <span class="rate-label">Rate this service:</span>
+          <StarRating :model-value="0" @rate="submitRating(clinic, $event)" />
+        </div>
+        <p v-else class="login-hint">Log in to rate this service.</p>
       </li>
     </ul>
 
@@ -140,6 +176,38 @@ const filteredClinics = computed(() => {
   padding: 0.2rem 0.6rem;
   border-radius: 4px;
   font-size: 0.85rem;
+}
+
+.rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.rating-text {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.rate-box {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed #d0d3d4;
+}
+
+.rate-label {
+  display: block;
+  font-size: 0.9rem;
+  color: #1a5276;
+  margin-bottom: 0.3rem;
+}
+
+.login-hint {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: #777;
+  font-style: italic;
 }
 
 .no-results {
