@@ -43,8 +43,19 @@ const router = createRouter({
       path: '/dashboard',
       name: 'dashboard',
       component: () => import('../views/DashboardView.vue'),
+      meta: { requiresAuth: true },
     },
   ],
+})
+
+import { useAuthStore } from '../stores/auth'
+
+router.beforeEach((to, from) => {
+  const auth = useAuthStore()
+  if (to.meta.requiresAuth && !auth.isLoggedIn) {
+    return { name: 'login' }
+  }
+  return true
 })
 
 export default router
