@@ -1,6 +1,10 @@
 <script setup>
 import { ref } from 'vue'
-import { RouterLink, RouterView } from 'vue-router'
+import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { useAuthStore } from './stores/auth'
+
+const auth = useAuthStore()
+const router = useRouter()
 
 const isMenuOpen = ref(false)
 
@@ -10,6 +14,12 @@ function toggleMenu() {
 
 function closeMenu() {
   isMenuOpen.value = false
+}
+
+function handleLogout() {
+  auth.logout()
+  closeMenu()
+  router.push('/')
 }
 </script>
 
@@ -37,8 +47,20 @@ function closeMenu() {
       <RouterLink to="/resources" @click="closeMenu">Resources</RouterLink>
       <RouterLink to="/map" @click="closeMenu">Find Services</RouterLink>
       <RouterLink to="/events" @click="closeMenu">Events</RouterLink>
-      <RouterLink to="/login" @click="closeMenu">Login</RouterLink>
-      <RouterLink to="/dashboard" @click="closeMenu">Dashboard</RouterLink>
+
+      <RouterLink v-if="auth.isLoggedIn" to="/dashboard" @click="closeMenu">
+        Dashboard
+      </RouterLink>
+
+      <RouterLink v-if="!auth.isLoggedIn" to="/login" @click="closeMenu">
+        Login
+      </RouterLink>
+      <span v-if="auth.isLoggedIn" class="welcome">
+        Hi, {{ auth.currentUser.name }}
+      </span>
+      <button v-if="auth.isLoggedIn" class="logout-btn" @click="handleLogout">
+        Log out
+      </button>
     </nav>
   </header>
 
@@ -119,5 +141,21 @@ function closeMenu() {
   .main-nav.open {
     display: flex; 
   }
+}
+
+.welcome {
+  color: #d4e6f1;
+  font-size: 1.05rem;
+  align-self: center;
+}
+
+.logout-btn {
+  background: white;
+  color: #1a5276;
+  border: none;
+  padding: 0.4rem 1rem;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
 }
 </style>
