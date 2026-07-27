@@ -78,8 +78,9 @@ function handleLogout() {
   justify-content: space-between;
   flex-wrap: wrap;
   padding: 1rem 2rem;
-  background-color: #1a5276;
+  background-color: var(--color-primary);
   color: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .brand {
@@ -118,11 +119,11 @@ function handleLogout() {
 }
 
 .site-footer {
-  padding: 1.5rem 2rem;
-  background-color: #eaeded;
-  color: #333;
+  padding: 2rem;
+  background-color: var(--color-primary-dark);
+  color: #d4e6f1;
   text-align: center;
-  margin-top: 2rem;
+  margin-top: 3rem;
 }
 
 @media (max-width: 768px) {

@@ -18,7 +18,7 @@ const registerForm = reactive({
 })
 
 const message = ref('')
-const messageType = ref('') // 'success' 或 'error'
+const messageType = ref('')
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

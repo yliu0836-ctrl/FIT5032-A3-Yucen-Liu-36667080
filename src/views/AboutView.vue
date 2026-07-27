@@ -8,11 +8,11 @@ const newMessage = ref('')
 
 function addMessage() {
   const raw = newMessage.value
-  // 长度校验(模拟服务端限制)
+  
   if (!isWithinLength(raw, 300)) {
     return
   }
-  // 净化后再存储
+  
   const clean = sanitizeInput(raw)
   if (clean === '') {
     return
