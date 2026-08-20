@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { firebaseEnabled } from '../firebase/config'
 import { useAppointments } from '../services/appointments'
+import { sendAppointmentConfirmation } from '../services/email'
 
 const auth = useAuthStore()
 const { createAppointment } = useAppointments()
@@ -28,10 +29,12 @@ async function handleSubmit() {
   if (!validate()) return
   submitting.value = true
   try {
-    await createAppointment({ ...form, notes: form.notes.trim() }, auth.currentUser?.id)
-    status.value = firebaseEnabled
-      ? 'Appointment saved securely. A confirmation email will be sent shortly.'
-      : 'Demo appointment saved. Add Firebase settings to use cloud storage and email delivery.'
+    const appointment = { ...form, notes: form.notes.trim() }
+    await createAppointment(appointment, auth.currentUser?.id)
+    const emailResult = await sendAppointmentConfirmation(appointment)
+    status.value = emailResult.local
+      ? 'Appointment saved securely. Confirmation email will send after Cloudflare deployment.'
+      : 'Appointment saved securely. A confirmation email has been sent.'
     Object.assign(form, { name: '', email: '', phone: '', date: '', service: '', notes: '' })
   } catch {
     status.value = 'We could not save your appointment. Please try again.'
