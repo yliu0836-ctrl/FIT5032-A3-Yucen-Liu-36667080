@@ -24,6 +24,7 @@ function handleLogout() {
 </script>
 
 <template>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="site-header">
     <div class="brand">ElderConnect</div>
 
@@ -64,7 +65,9 @@ function handleLogout() {
     </nav>
   </header>
 
-  <RouterView />
+  <RouterView v-slot="{ Component }">
+    <component :is="Component" id="main-content" tabindex="-1" />
+  </RouterView>
 
   <footer class="site-footer">
     <p>&copy; 2026 ElderConnect Health Foundation</p>
@@ -81,6 +84,22 @@ function handleLogout() {
   background-color: var(--color-primary);
   color: white;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 20;
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  background: white;
+  color: var(--color-primary-dark);
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
 }
 
 .brand {

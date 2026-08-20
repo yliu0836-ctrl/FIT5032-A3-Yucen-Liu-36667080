@@ -27,7 +27,7 @@ function switchMode(newMode) {
   message.value = ''
 }
 
-function handleLogin() {
+async function handleLogin() {
   message.value = ''
 
   if (loginForm.email.trim() === '' || loginForm.password === '') {
@@ -36,7 +36,7 @@ function handleLogin() {
     return
   }
 
-  const result = auth.login(loginForm.email, loginForm.password)
+  const result = await auth.login(loginForm.email, loginForm.password)
   message.value = result.message
   messageType.value = result.success ? 'success' : 'error'
   if (result.success) {
@@ -45,7 +45,7 @@ function handleLogin() {
   }
 }
 
-function handleRegister() {
+async function handleRegister() {
   message.value = ''
 
   if (registerForm.name.trim() === '') {
@@ -64,7 +64,7 @@ function handleRegister() {
     return
   }
 
-  const result = auth.register({
+  const result = await auth.register({
     name: registerForm.name,
     email: registerForm.email,
     password: registerForm.password,
