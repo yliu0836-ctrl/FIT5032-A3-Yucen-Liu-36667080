@@ -1,7 +1,9 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
+import { sendPasswordResetEmail } from 'firebase/auth'
 import { useAuthStore } from '../stores/auth'
+import { auth as firebaseAuth } from '../firebase/config'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -42,6 +44,33 @@ async function handleLogin() {
   if (result.success) {
 
     router.push('/dashboard')
+  }
+}
+
+async function handlePasswordReset() {
+  message.value = ''
+  const email = loginForm.email.trim()
+
+  if (!emailPattern.test(email)) {
+    message.value = 'Enter your email address first, then choose password reset.'
+    messageType.value = 'error'
+    return
+  }
+
+  if (!firebaseAuth) {
+    message.value = 'Password reset is not available until Firebase is configured.'
+    messageType.value = 'error'
+    return
+  }
+
+  try {
+    await sendPasswordResetEmail(firebaseAuth, email)
+    message.value = 'Password reset email sent. Please check your inbox.'
+    messageType.value = 'success'
+  } catch (error) {
+    console.error('Password reset failed:', error)
+    message.value = 'Unable to send a reset email. Please try again later.'
+    messageType.value = 'error'
   }
 }
 
@@ -116,6 +145,9 @@ async function handleRegister() {
         <input id="login-password" v-model="loginForm.password" type="password" />
       </div>
       <button type="submit" class="submit-btn">Log In</button>
+      <button type="button" class="text-btn" @click="handlePasswordReset">
+        Forgot password?
+      </button>
     </form>
 
     <form v-else class="auth-form" @submit.prevent="handleRegister" novalidate>
@@ -199,6 +231,17 @@ async function handleRegister() {
   font-size: 1.1rem;
   cursor: pointer;
   width: 100%;
+}
+
+.text-btn {
+  display: block;
+  margin: 0.8rem auto 0;
+  border: 0;
+  background: transparent;
+  color: #1a5276;
+  font-size: 1rem;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .message {
