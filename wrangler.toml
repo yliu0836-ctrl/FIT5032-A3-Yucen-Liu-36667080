@@ -1,3 +1,8 @@
-name = "elderconnect-a3"
-pages_build_output_dir = "dist"
+name = "fit5032-a3-yucen-liu-36667080"
 compatibility_date = "2026-08-20"
+main = "./.worker/index.js"
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = [ "/api/*" ]
