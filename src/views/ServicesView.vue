@@ -31,10 +31,15 @@ async function handleSubmit() {
   try {
     const appointment = { ...form, notes: form.notes.trim() }
     await createAppointment(appointment, auth.currentUser?.id)
-    const emailResult = await sendAppointmentConfirmation(appointment)
-    status.value = emailResult.local
-      ? 'Appointment saved securely. Confirmation email will send after Cloudflare deployment.'
-      : 'Appointment saved securely. A confirmation email has been sent.'
+    try {
+      const emailResult = await sendAppointmentConfirmation(appointment)
+      status.value = emailResult.local
+        ? 'Appointment saved securely. Confirmation email will send after Cloudflare deployment.'
+        : 'Appointment saved securely. A confirmation email has been sent.'
+    } catch (error) {
+      console.error('Appointment email failed:', error)
+      status.value = 'Appointment saved securely, but the confirmation email could not be sent yet.'
+    }
     Object.assign(form, { name: '', email: '', phone: '', date: '', service: '', notes: '' })
   } catch {
     status.value = 'We could not save your appointment. Please try again.'

@@ -13,16 +13,25 @@ function isValidAppointment(appointment) {
 
 async function verifyFirebaseToken(request, env) {
   const token = request.headers.get('authorization')?.replace('Bearer ', '')
-  if (!token || !env.FIREBASE_API_KEY) return false
-  const response = await fetch(
-    `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.FIREBASE_API_KEY}`,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ idToken: token }),
-    },
-  )
-  return response.ok
+  if (!token || !env.FIREBASE_API_KEY) {
+    console.error('Firebase token verification is missing a token or API key.')
+    return false
+  }
+  try {
+    const response = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.FIREBASE_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ idToken: token }),
+      },
+    )
+    if (!response.ok) console.error('Firebase token verification failed with status', response.status)
+    return response.ok
+  } catch {
+    console.error('Firebase token verification request could not be completed.')
+    return false
+  }
 }
 
 export async function onRequestPost({ request, env }) {
@@ -40,6 +49,7 @@ export async function onRequestPost({ request, env }) {
     return json({ error: 'Appointment details are incomplete.' }, 400)
   }
   if (!env.RESEND_API_KEY) {
+    console.error('RESEND_API_KEY is not configured.')
     return json({ error: 'Email service is not configured.' }, 503)
   }
 
@@ -57,7 +67,7 @@ export async function onRequestPost({ request, env }) {
     }),
   })
   if (!response.ok) {
-    console.error('Resend rejected appointment email', await response.text())
+    console.error('Resend rejected appointment email with status', response.status)
     return json({ error: 'Email service could not send the confirmation.' }, 502)
   }
   return json({ sent: true })

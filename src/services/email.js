@@ -12,6 +12,9 @@ export async function sendAppointmentConfirmation(appointment) {
     },
     body: JSON.stringify(appointment),
   })
-  if (!response.ok) throw new Error('Email confirmation failed.')
-  return response.json()
+  const result = await response.json().catch(() => ({}))
+  if (!response.ok) {
+    throw new Error(result.error || 'Email confirmation failed.')
+  }
+  return result
 }
